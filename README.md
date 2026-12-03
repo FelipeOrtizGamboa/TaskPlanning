@@ -37,6 +37,7 @@ Fue construido como proyecto individual del programa de formación en desarrollo
 | ➕ **Formulario con validación** | Nombre, descripción, fecha y estado. Si falta algo, te avisa exactamente qué. |
 | ✅ **Marcar como realizada** | Cada tarjeta tiene su botón; las completadas se tachan y cambian de color. |
 | 🗑️ **Eliminar** | Borra las tareas seleccionadas de la lista y del panel. |
+| 💾 **Persistencia** | Las tareas y su estado se guardan en `localStorage`: siguen ahí al recargar o volver a abrir la página, y la numeración de ids continúa. |
 | 🕒 **Reloj de Colombia** | Hora, día y fecha en zona horaria `America/Bogota`, actualizados cada segundo. |
 | 🦖 **Juego del dinosaurio** | Un runner dibujado en `<canvas>` con cactus, pájaros, velocidad creciente y récord (HI). |
 
@@ -99,6 +100,7 @@ TaskPlanning/
 ## 🧠 Un vistazo al código
 
 - **`TaskManager`**: clase que guarda las tareas y asigna un `id` consecutivo con `addTask()`.
+- **Persistencia**: `save()` convierte `tasks` con `JSON.stringify()` y guarda también `currentId` como texto; `load()` los recupera con `JSON.parse()` y `Number()` al iniciar, antes de `render()`.
 - **Delegación de eventos**: un solo *listener* para la lista y otro para las tarjetas, que también funcionan con las tareas creadas después.
 - **Validación**: `validFormFieldInput()` revisa los campos y devuelve la lista de errores que se muestra en la alerta.
 - **Fechas**: los contadores comparan la fecha de cada tarea con la del reloj para saber qué vence hoy y qué ya venció.
@@ -108,7 +110,7 @@ TaskPlanning/
 
 ## 🗺️ Próximos pasos
 
-- [ ] Guardar las tareas en `localStorage` para que no se pierdan al recargar.
+- [x] Guardar las tareas en `localStorage` para que no se pierdan al recargar.
 - [ ] Editar una tarea existente.
 - [ ] Filtrar por estado (pendientes, en progreso, completadas).
 - [ ] Ordenar por fecha de entrega.

@@ -9,6 +9,7 @@ const taskList = document.querySelector('#taskList');
 const btnAgregar = document.querySelector('#btnAgregar');
 const btnEliminar = document.querySelector('#btnEliminar');
 const formSection = document.querySelector('#formSection');
+const newTaskDateInput = document.querySelector('#newTaskDateInput');
 
 // Revisa los datos y devuelve una lista de errores (vacía si todo está bien)
 function validFormFieldInput(data) {
@@ -22,6 +23,9 @@ function validFormFieldInput(data) {
   }
   if (data.date === '') {
     errors.push('Debes seleccionar una fecha de entrega.');
+  } else if (data.date < getToday()) {
+    // Las fechas tienen formato aaaa-mm-dd, así que se pueden comparar como texto
+    errors.push('La fecha de entrega no puede ser anterior a hoy.');
   }
   if (data.status === '') {
     errors.push('Debes seleccionar un estado.');
@@ -162,11 +166,13 @@ function updateClock() {
   // Si cambió el día, actualizamos la fecha y recalculamos los contadores
   if (relojFecha.textContent !== date) {
     relojFecha.textContent = date;
+    newTaskDateInput.min = getToday(); // el calendario no deja elegir días pasados
     taskManager.updateCounters();
   }
 }
 
 updateClock();
+newTaskDateInput.min = getToday();
 setInterval(updateClock, 1000);
 
 // ===== Al cargar la página: recuperar las tareas guardadas y dibujarlas =====

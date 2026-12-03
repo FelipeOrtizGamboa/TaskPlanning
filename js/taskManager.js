@@ -105,35 +105,46 @@ class TaskManager {
     this.selectedIds.delete(taskId); // si estaba abierta en el panel, se cierra
   }
 
-  // Guarda las tareas en localStorage
+  // Guarda las tareas y el currentId en localStorage (solo guarda texto, por eso JSON)
   save() {
     try {
-      localStorage.setItem('tasks', JSON.stringify(this.tasks));
-      localStorage.setItem('currentId', String(this.currentId));
+      const tasksJson = JSON.stringify(this.tasks);
+      localStorage.setItem('tasks', tasksJson);
+
+      const currentId = String(this.currentId);
+      localStorage.setItem('currentId', currentId);
     } catch (error) {
       console.error('No se pudo guardar en localStorage:', error);
     }
   }
 
-  // Carga las tareas guardadas (si las hay)
+  // Recupera las tareas y el currentId guardados (si los hay)
   load() {
     try {
-      const stored = JSON.parse(localStorage.getItem('tasks'));
-      if (Array.isArray(stored)) {
-        this.tasks = stored;
-      }
-
-      // currentId nunca debe quedar por debajo del id más alto, para no repetir ids
-      let maxId = Number(localStorage.getItem('currentId')) || 0;
-      for (let task of this.tasks) {
-        if (task.id > maxId) {
-          maxId = task.id;
+      const tasksJson = localStorage.getItem('tasks');
+      if (tasksJson) {
+        const stored = JSON.parse(tasksJson);
+        if (Array.isArray(stored)) {
+          this.tasks = stored;
         }
       }
-      this.currentId = maxId;
+
+      const currentId = localStorage.getItem('currentId');
+      if (currentId) {
+        this.currentId = Number(currentId);
+      }
+
+      // Seguro extra: currentId nunca debe quedar por debajo del id más alto,
+      // así no se repiten ids aunque el dato guardado esté dañado
+      for (let task of this.tasks) {
+        if (task.id > this.currentId) {
+          this.currentId = task.id;
+        }
+      }
     } catch (error) {
       console.error('No se pudo leer localStorage:', error);
       this.tasks = [];
+      this.currentId = 0;
     }
   }
 
