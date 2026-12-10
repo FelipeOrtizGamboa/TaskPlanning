@@ -93,7 +93,7 @@ TaskPlanning/
 ## 🌐 Deploy
 
 
-**Enlace:** [https://felipeortizgamboa.github.io/TaskPlanning/](#)
+**Enlace:** [[https://felipeortizgamboa.github.io/TaskPlanning/](https://felipeortizgamboa.github.io/TaskPlanning/)](#)
 
 El repositorio incluye un flujo de GitHub Actions que publica el contenido estático en GitHub Pages al actualizar la rama `main`. La URL del sitio se puede copiar desde la configuración de Pages del repositorio.
 
