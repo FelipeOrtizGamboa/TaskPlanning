@@ -1,4 +1,13 @@
-/* ===== Diseño tipo dispositivo azul con pantallas verdes ===== */
+/* ===== Diseño tipo dispositivo azul noche, en armonía con img/Fondo.jpeg ===== */
+:root {
+  --noche-900: #0e182b;   /* color base del fondo */
+  --noche-800: #14233f;
+  --noche-700: #1b3157;
+  --borde: #3b5f8f;
+  --texto: #dbe8f5;
+  --acento: #9fc7dd;      /* tono de las estrellas del fondo */
+}
+
 body {
   background-color: #0a1f44;
   background-image: url('../img/Fondo.jpeg');
@@ -9,23 +18,24 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
-/* Carcasa azul */
+/* Carcasa: vidrio azul noche translúcido para que se vea el fondo */
 .dispositivo {
-  background: linear-gradient(145deg, #2166c9, #0f3f8a);
-  border: 6px solid #0b2f6b;
+  background: linear-gradient(145deg, rgba(27, 49, 87, 0.72), rgba(14, 24, 43, 0.82));
+  border: 3px solid rgba(59, 95, 143, 0.55);
   border-radius: 28px;
   padding: 20px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(3px);
 }
 
-/* Pantallas verdes (LCD) */
+/* Pantallas (LCD nocturno) */
 .pantalla {
-  background: radial-gradient(circle at 20% 15%, #cdeaa8, #8fbf70);
-  border: 4px solid #0b2f6b;
+  background: radial-gradient(circle at 20% 15%, var(--noche-700), var(--noche-900));
+  border: 2px solid var(--borde);
   border-radius: 18px;
   padding: 16px;
-  color: #102510;
-  box-shadow: inset 0 0 25px rgba(0, 0, 0, 0.3);
+  color: var(--texto);
+  box-shadow: inset 0 0 25px rgba(0, 0, 0, 0.45);
 }
 
 .pantalla h2 {
@@ -35,9 +45,10 @@ body {
 
 /* Reloj (marco gris + pantalla) */
 .reloj {
-  border: 8px solid #a8a8a8;
+  border: 6px solid #2c4268;
   border-radius: 22px;
   text-align: center;
+  color: var(--acento);
   font-family: "Orbitron", "Courier New", monospace;
 }
 
@@ -57,33 +68,36 @@ body {
 
 /* Tarjeta de tarea con estilo LCD */
 .tarjeta-lcd {
-  background-color: rgba(255, 255, 255, 0.35);
-  border: 2px solid #2f5d2f;
+  background-color: rgba(159, 199, 221, 0.08);
+  border: 2px solid var(--borde);
   border-radius: 12px;
-  color: #102510;
+  color: var(--texto);
 }
 
 .tarjeta-lcd .card-footer {
   background-color: transparent;
-  border-top: 1px solid #2f5d2f;
-  color: #102510;
+  border-top: 1px solid var(--borde);
+  color: var(--texto);
 }
 
-/* Botones grises como en el borrador */
+/* Botones en azul noche */
 .btn-lcd {
-  background-color: #e4e4e4;
-  border: 1px solid #9a9a9a;
-  color: #000;
+  background-color: var(--noche-700);
+  border: 1px solid var(--borde);
+  color: var(--texto);
 }
 
-.btn-lcd:hover {
-  background-color: #cfcfcf;
+.btn-lcd:hover,
+.btn-lcd:focus-visible {
+  background-color: #28477a;
+  border-color: var(--acento);
+  color: #fff;
 }
 
 /* Tarea completada: borde verde, fondo verde y título tachado */
 .tarea-completada {
-  border-color: #198754;
-  background-color: rgba(25, 135, 84, 0.25);
+  border-color: #3fbf86;
+  background-color: rgba(63, 191, 134, 0.16);
 }
 
 .tarea-completada .card-title {
@@ -98,11 +112,11 @@ body {
 }
 
 #taskList li:hover {
-  background-color: rgba(0, 0, 0, 0.08);
+  background-color: rgba(159, 199, 221, 0.12);
 }
 
 #taskList li.seleccionada {
-  background-color: rgba(11, 47, 107, 0.3);
+  background-color: rgba(159, 199, 221, 0.22);
   font-weight: 600;
 }
 
@@ -117,14 +131,164 @@ body {
   display: block;
   width: 100%;
   height: auto;
-  background-color: rgba(255, 255, 255, 0.18);
-  border: 2px solid #2f5d2f;
+  background-color: rgba(159, 199, 221, 0.05);
+  border: 2px solid var(--borde);
   border-radius: 12px;
   cursor: pointer;
   touch-action: manipulation;
 }
 
 .juego-canvas:focus {
-  outline: 3px solid #0b2f6b;
+  outline: 3px solid var(--acento);
   outline-offset: 2px;
+}
+
+/* ===== Reproductor de música (YouTube) ===== */
+.reproductor-oculto {
+  position: absolute;
+  left: -9999px;   /* fuera de pantalla, pero el reproductor sigue activo */
+  width: 200px;
+  height: 200px;
+  overflow: hidden;
+}
+
+.reproductor-titulo {
+  font-size: 0.9rem;
+  min-height: 1.3em;
+  color: var(--acento);
+}
+
+
+/* ===== Botón luna / sol ===== */
+.btn-modo {
+  position: fixed;
+  top: 16px;
+  right: 20px;
+  z-index: 1000;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid var(--borde);
+  background: rgba(20, 35, 63, 0.85);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 0 14px rgba(159, 199, 221, 0.35);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.btn-modo:hover,
+.btn-modo:focus-visible {
+  transform: scale(1.1);
+  box-shadow: 0 0 20px rgba(159, 199, 221, 0.7);
+  outline: none;
+}
+
+/* ===== Modo música: solo se ve el reproductor, centrado ===== */
+body.modo-musica .container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+body.modo-musica .dispositivo {
+  width: 100%;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  padding: 0;
+}
+
+body.modo-musica .dispositivo .pantalla:not(#reproductor) {
+  display: none !important;
+}
+
+body.modo-musica .dispositivo .row {
+  justify-content: center;
+}
+
+body.modo-musica .dispositivo .row > div:last-child {
+  display: none;
+}
+
+body.modo-musica .dispositivo .row > div:first-child {
+  flex: 0 0 auto;
+  width: min(480px, 100%);
+}
+
+body.modo-musica #reproductor {
+  padding: 24px;
+  box-shadow: inset 0 0 25px rgba(0, 0, 0, 0.45), 0 0 40px rgba(159, 199, 221, 0.18);
+}
+
+/* ===== Cometas ===== */
+.cometa {
+  display: none;
+  position: fixed;
+  z-index: 1;
+  pointer-events: none;
+  height: 3px;
+  width: 220px;
+  border-radius: 3px;
+  /* cabeza brillante a la izquierda, cola que se desvanece a la derecha */
+  background: linear-gradient(270deg, rgba(159, 199, 221, 0), #cfe3f2 85%, #fff);
+  filter: drop-shadow(0 0 6px #9fc7dd);
+  opacity: 0;
+}
+
+.cometa::before {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: -3px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 12px 4px rgba(207, 227, 242, 0.9);
+}
+
+body.modo-musica .cometa {
+  display: block;
+}
+
+.cometa-1 {
+  top: -3vh;
+  left: 95vw;
+  animation: cometa-pasa 9s ease-in infinite;
+}
+
+.cometa-2 {
+  top: 12vh;
+  left: 70vw;
+  width: 150px;
+  animation: cometa-pasa 9s ease-in infinite 4.5s;
+}
+
+@keyframes cometa-pasa {
+  0%   { opacity: 0; transform: rotate(-30deg) translateX(0); }
+  3%   { opacity: 1; }
+  22%  { opacity: 1; transform: rotate(-30deg) translateX(-130vw); }
+  23%, 100% { opacity: 0; transform: rotate(-30deg) translateX(-130vw); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cometa { display: none !important; }
+}
+
+/* ===== Modo música: centrado exacto en la ventana =====
+   position: fixed no depende de la cuadrícula de Bootstrap, así que el panel
+   queda en el centro real de la pantalla sin importar su tamaño. */
+body.modo-musica #reproductor {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  width: min(480px, 92vw);
+  max-height: 95vh;
+  overflow-y: auto;
+  margin: 0;
 }

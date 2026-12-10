@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-bs-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,6 +10,13 @@
   <link href="css/styles.css" rel="stylesheet">
 </head>
 <body>
+
+  <!-- Botón luna/sol: alterna entre el menú completo y el modo música -->
+  <button type="button" id="btnModo" class="btn-modo" aria-label="Activar modo música" aria-pressed="false" title="Modo música">🌙</button>
+
+  <!-- Cometas (solo se ven en modo música) -->
+  <div class="cometa cometa-1" aria-hidden="true"></div>
+  <div class="cometa cometa-2" aria-hidden="true"></div>
 
   <div class="container py-4">
     <div class="dispositivo">
@@ -37,7 +44,7 @@
           </section>
 
           <!-- Formulario -->
-          <section id="formSection" class="pantalla flex-grow-1 d-none">
+          <section id="formSection" class="pantalla d-none">
             <h2>Formulario para agregar tareas:</h2>
             <form id="taskForm" novalidate>
               <div class="mb-2">
@@ -71,6 +78,35 @@
 
               <button type="submit" class="btn btn-lcd w-100">+ Agregar tarea</button>
             </form>
+          </section>
+
+          <!-- Reproductor de música (lista de YouTube en bucle) -->
+          <section class="pantalla" id="reproductor">
+            <h2>Música</h2>
+
+            <div class="input-group input-group-sm mb-2">
+              <input type="text" id="playlistInput" class="form-control"
+                     placeholder="Pega el enlace de una lista de YouTube" aria-label="Enlace de la lista de reproducción">
+              <button type="button" id="btnCargarLista" class="btn btn-lcd">Cargar</button>
+            </div>
+            <div id="playlistError" class="small text-warning mb-2 d-none"></div>
+
+            <!-- El iframe de YouTube se mantiene en la página pero fuera de la vista -->
+            <div class="reproductor-oculto" aria-hidden="true">
+              <div id="ytPlayer"></div>
+            </div>
+
+            <div class="reproductor-titulo mb-2" id="musicaTitulo">Carga una lista para empezar.</div>
+
+            <div class="d-flex gap-2 mb-2">
+              <button type="button" id="btnPrev" class="btn btn-lcd flex-fill" aria-label="Anterior">⏮</button>
+              <button type="button" id="btnPlay" class="btn btn-lcd flex-fill" aria-label="Reproducir o pausar">▶</button>
+              <button type="button" id="btnNext" class="btn btn-lcd flex-fill" aria-label="Siguiente">⏭</button>
+            </div>
+
+            <label for="volumen" class="form-label small mb-0">Volumen</label>
+            <input type="range" class="form-range" id="volumen" min="0" max="100" value="60">
+            <small class="d-block">La lista se repite en bucle automáticamente. 🔁</small>
           </section>
 
         </div>
@@ -118,5 +154,7 @@
   <script src="js/taskManager.js"></script>
   <script src="js/index.js"></script>
   <script src="js/dino.js"></script>
+  <script src="js/musica.js"></script>
+  <script src="js/modo.js"></script>
 </body>
 </html>

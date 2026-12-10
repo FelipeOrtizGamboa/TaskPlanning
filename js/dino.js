@@ -11,7 +11,7 @@
   const W = canvas.width;
   const H = canvas.height;
   const GROUND = 180;      // y del suelo
-  const INK = '#102510';   // color "tinta" de la pantalla LCD
+  const INK = '#cfe3f2';   // color "tinta" claro para la pantalla nocturna
   const PX = 3;            // tamaño de cada "pixel" del dinosaurio
 
   const DINO_X = 50;
@@ -316,8 +316,8 @@
   }
 
   document.addEventListener('keydown', function (event) {
-    if (isTyping(event.target)) {
-      return;
+    if (isTyping(event.target) || document.body.classList.contains('modo-musica')) {
+      return; // en modo música el juego está oculto: no debe reaccionar al teclado
     }
     const gameActive = state !== 'idle' || document.activeElement === canvas;
 
