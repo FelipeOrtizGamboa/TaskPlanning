@@ -95,27 +95,12 @@ TaskPlanning/
 └── README.md
 ```
 
----
+## 🌐 Deploy
 
-## 🧠 Un vistazo al código
 
-- **`TaskManager`**: clase que guarda las tareas y asigna un `id` consecutivo con `addTask()`.
-- **Persistencia**: `save()` convierte `tasks` con `JSON.stringify()` y guarda también `currentId` como texto; `load()` los recupera con `JSON.parse()` y `Number()` al iniciar, antes de `render()`.
-- **Delegación de eventos**: un solo *listener* para la lista y otro para las tarjetas, que también funcionan con las tareas creadas después.
-- **Validación**: `validFormFieldInput()` revisa los campos y devuelve la lista de errores que se muestra en la alerta.
-- **Fechas**: los contadores comparan la fecha de cada tarea con la del reloj para saber qué vence hoy y qué ya venció.
-- **Dino**: bucle con `requestAnimationFrame`, colisiones por rectángulos y sprites dibujados píxel a píxel desde texto.
+**Enlace:** [[https://felipeortizgamboa.github.io/TaskPlanning/](https://felipeortizgamboa.github.io/TaskPlanning/)](#)
 
----
-
-## 🗺️ Próximos pasos
-
-- [x] Guardar las tareas en `localStorage` para que no se pierdan al recargar.
-- [ ] Editar una tarea existente.
-- [ ] Filtrar por estado (pendientes, en progreso, completadas).
-- [ ] Ordenar por fecha de entrega.
-
----
+El repositorio incluye un flujo de GitHub Actions que publica el contenido estático en GitHub Pages al actualizar la rama `main`. La URL del sitio se puede copiar desde la configuración de Pages del repositorio.
 
 ## 🎨 Diseño
 
