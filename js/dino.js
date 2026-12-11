@@ -312,7 +312,9 @@
   // arranca aunque el foco esté en otro lado (lista, botones, etc.).
   // Si el usuario está escribiendo en un campo del formulario, se ignora.
   function isTyping(target) {
-    return ['INPUT', 'TEXTAREA', 'SELECT'].indexOf(target.tagName) !== -1;
+    // También ignoramos botones y ventanas emergentes para no bloquear Espacio/Enter en ellos
+    return ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].indexOf(target.tagName) !== -1 ||
+           target.closest('dialog') !== null;
   }
 
   document.addEventListener('keydown', function (event) {

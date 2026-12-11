@@ -10,6 +10,13 @@ const btnAgregar = document.querySelector('#btnAgregar');
 const btnEliminar = document.querySelector('#btnEliminar');
 const formSection = document.querySelector('#formSection');
 const newTaskDateInput = document.querySelector('#newTaskDateInput');
+const apiAlert = document.querySelector('#apiAlert');
+
+// Muestra (o limpia, si no hay mensaje) un aviso de error de conexión con el backend
+function showApiError(message) {
+  apiAlert.textContent = message || '';
+  apiAlert.classList.toggle('d-none', !message);
+}
 
 // Revisa los datos y devuelve una lista de errores (vacía si todo está bien)
 function validFormFieldInput(data) {
@@ -35,7 +42,7 @@ function validFormFieldInput(data) {
 }
 
 // ===== Formulario: crear una tarea nueva =====
-taskForm.addEventListener('submit', function (event) {
+taskForm.addEventListener('submit', async function (event) {
   event.preventDefault(); // evita que la página se recargue
 
   const data = {
@@ -55,29 +62,46 @@ taskForm.addEventListener('submit', function (event) {
 
   formAlert.classList.add('d-none');
 
-  const saved = taskManager.addTask(
-    data.name.trim(),
-    data.description.trim(),
-    data.date,
-    data.status
-  );
+  const submitButton = taskForm.querySelector('[type="submit"]');
+  submitButton.disabled = true; // evita enviar dos veces mientras espera al servidor
 
-  taskManager.selectedIds.add(saved.id); // la tarea nueva se abre en el panel
-  taskManager.save();
-  taskManager.render();
+  try {
+    const saved = await taskManager.addTask(
+      data.name.trim(),
+      data.description.trim(),
+      data.date,
+      data.status
+    );
 
-  taskForm.reset();
-  formSection.classList.add('d-none');
+    showApiError('');
 
-  const newCard = taskCards.querySelector('[data-task-id="' + saved.id + '"]');
-  if (newCard) {
-    newCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    // Si la tarea nueva queda fuera del filtro del calendario, quitamos el filtro para que se vea
+    if (taskManager.filterDate && taskManager.filterDate !== saved.dueDate) {
+      taskManager.filterDate = null;
+    }
+
+    taskManager.selectedIds.add(saved.id); // la tarea nueva se abre en el panel
+    taskManager.render();
+
+    taskForm.reset();
+    formSection.classList.add('d-none');
+
+    const newCard = taskCards.querySelector('[data-task-id="' + saved.id + '"]');
+    if (newCard) {
+      newCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  } catch (error) {
+    // Errores del servidor (validaciones 400, backend apagado...) dentro del formulario
+    formAlert.textContent = error.message;
+    formAlert.classList.remove('d-none');
+  } finally {
+    submitButton.disabled = false;
   }
 });
 
 // ===== Tarjetas: marcar como realizada y eliminar =====
 // Un solo "oyente" para todas las tarjetas (también las que se creen después)
-taskCards.addEventListener('click', function (event) {
+taskCards.addEventListener('click', async function (event) {
   // La tarjeta (col) es el elemento que tiene el atributo data-task-id
   const parentTask = event.target.closest('[data-task-id]');
   if (!parentTask) {
@@ -85,16 +109,27 @@ taskCards.addEventListener('click', function (event) {
   }
   const taskId = Number(parentTask.dataset.taskId); // el data-* llega como texto
 
-  if (event.target.closest('.btn-toggle-task')) {
-    taskManager.toggleTask(taskId);
-    taskManager.save();
-    taskManager.render();
-  }
+  try {
+    if (event.target.closest('.btn-toggle-task')) {
+      await taskManager.toggleTask(taskId);
+    } else if (event.target.classList.contains('delete-button')) {
+      const task = taskManager.getTaskById(taskId);
+      const confirmed = await confirmDelete(
+        '🗑️ ¿Eliminar tarea?',
+        '¿Seguro que quieres eliminar la tarea «' + task.name + '»? Esta acción no se puede deshacer.'
+      );
+      if (!confirmed) {
+        return;
+      }
+      await taskManager.deleteTask(taskId);
+    } else {
+      return;
+    }
 
-  if (event.target.classList.contains('delete-button')) {
-    taskManager.deleteTask(taskId);
-    taskManager.save();
+    showApiError('');
     taskManager.render();
+  } catch (error) {
+    showApiError(error.message);
   }
 });
 
@@ -114,16 +149,47 @@ taskList.addEventListener('click', function (event) {
   taskManager.render();
 });
 
-// Botón Eliminar (general): borra todas las tareas seleccionadas
-btnEliminar.addEventListener('click', function () {
+// Botón Eliminar (general): borra todas las tareas seleccionadas (pidiendo confirmación)
+btnEliminar.addEventListener('click', async function () {
   const idsToDelete = Array.from(taskManager.selectedIds);
-
-  for (let taskId of idsToDelete) {
-    taskManager.deleteTask(taskId);
+  if (idsToDelete.length === 0) {
+    return;
   }
 
-  taskManager.save();
+  let message;
+  if (idsToDelete.length === 1) {
+    message = '¿Seguro que quieres eliminar la tarea «' + taskManager.getTaskById(idsToDelete[0]).name + '»? Esta acción no se puede deshacer.';
+  } else {
+    message = '¿Seguro que quieres eliminar las ' + idsToDelete.length + ' tareas seleccionadas? Esta acción no se puede deshacer.';
+  }
+
+  const confirmed = await confirmDelete(
+    idsToDelete.length === 1 ? '🗑️ ¿Eliminar tarea?' : '🗑️ ¿Eliminar tareas?',
+    message
+  );
+  if (!confirmed) {
+    return;
+  }
+
+  let failed = false;
+  for (let taskId of idsToDelete) {
+    try {
+      await taskManager.deleteTask(taskId);
+    } catch (error) {
+      failed = true;
+      showApiError(error.message);
+    }
+  }
+
+  if (!failed) {
+    showApiError('');
+  }
   taskManager.render();
+});
+
+// Botón "Ver todas": quita el filtro del calendario
+document.querySelector('#btnQuitarFiltro').addEventListener('click', function () {
+  taskManager.setFilterDate(null);
 });
 
 // Botón Agregar: muestra u oculta el formulario
@@ -168,6 +234,7 @@ function updateClock() {
     relojFecha.textContent = date;
     newTaskDateInput.min = getToday(); // el calendario no deja elegir días pasados
     taskManager.updateCounters();
+    renderCalendar(); // se actualiza el "hoy" del calendario
   }
 }
 
@@ -175,6 +242,15 @@ updateClock();
 newTaskDateInput.min = getToday();
 setInterval(updateClock, 1000);
 
-// ===== Al cargar la página: recuperar las tareas guardadas y dibujarlas =====
-taskManager.load();
-taskManager.render();
+// ===== Al cargar la página: pedir las tareas al backend y dibujarlas =====
+async function init() {
+  try {
+    await taskManager.load();
+    showApiError('');
+  } catch (error) {
+    showApiError(error.message);
+  }
+  taskManager.render();
+}
+
+init();

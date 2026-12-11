@@ -36,7 +36,13 @@
           <!-- Listado general -->
           <section class="pantalla">
             <h2>Listado de tareas General:</h2>
+            <div id="apiAlert" class="alert alert-warning py-2 d-none" role="alert"></div>
+            <div id="filtroActivo" class="filtro-activo d-none">
+              <span id="filtroTexto"></span>
+              <button type="button" id="btnQuitarFiltro" class="btn btn-lcd btn-sm">Ver todas</button>
+            </div>
             <ol id="taskList" class="mb-3"></ol>
+            <p id="listaVacia" class="small mb-3 d-none"></p>
             <div class="d-flex justify-content-between gap-2">
               <button type="button" id="btnAgregar" class="btn btn-lcd w-50">Agregar</button>
               <button type="button" id="btnEliminar" class="btn btn-lcd w-50">Eliminar</button>
@@ -80,33 +86,20 @@
             </form>
           </section>
 
-          <!-- Reproductor de música (lista de YouTube en bucle) -->
+          <!-- Reproductor de música (Spotify) -->
           <section class="pantalla" id="reproductor">
             <h2>Música</h2>
 
             <div class="input-group input-group-sm mb-2">
               <input type="text" id="playlistInput" class="form-control"
-                     placeholder="Pega el enlace de una lista de YouTube" aria-label="Enlace de la lista de reproducción">
+                     placeholder="Pega un enlace de Spotify (lista, álbum o canción)" aria-label="Enlace de Spotify">
               <button type="button" id="btnCargarLista" class="btn btn-lcd">Cargar</button>
             </div>
             <div id="playlistError" class="small text-warning mb-2 d-none"></div>
 
-            <!-- El iframe de YouTube se mantiene en la página pero fuera de la vista -->
-            <div class="reproductor-oculto" aria-hidden="true">
-              <div id="ytPlayer"></div>
-            </div>
+            <div id="spotifyEmbed"></div>
 
-            <div class="reproductor-titulo mb-2" id="musicaTitulo">Carga una lista para empezar.</div>
-
-            <div class="d-flex gap-2 mb-2">
-              <button type="button" id="btnPrev" class="btn btn-lcd flex-fill" aria-label="Anterior">⏮</button>
-              <button type="button" id="btnPlay" class="btn btn-lcd flex-fill" aria-label="Reproducir o pausar">▶</button>
-              <button type="button" id="btnNext" class="btn btn-lcd flex-fill" aria-label="Siguiente">⏭</button>
-            </div>
-
-            <label for="volumen" class="form-label small mb-0">Volumen</label>
-            <input type="range" class="form-range" id="volumen" min="0" max="100" value="60">
-            <small class="d-block">La lista se repite en bucle automáticamente. 🔁</small>
+            <small class="d-block mt-2">Con la sesión de Spotify iniciada en este navegador suenan las canciones completas; si no, solo fragmentos de 30 s.</small>
           </section>
 
         </div>
@@ -122,6 +115,21 @@
             </div>
             <div class="reloj-hora my-2" id="relojHora">10:35</div>
             <div id="relojAmPm">A.M.</div>
+          </section>
+
+          <!-- Calendario: marca los días con tareas y filtra el listado -->
+          <section class="pantalla calendario" id="calendario">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <button type="button" id="calPrev" class="btn btn-lcd btn-sm" aria-label="Mes anterior">‹</button>
+              <h2 id="calTitulo" class="mb-0" aria-live="polite"></h2>
+              <button type="button" id="calNext" class="btn btn-lcd btn-sm" aria-label="Mes siguiente">›</button>
+            </div>
+            <div id="calGrid" class="cal-grid"></div>
+            <small class="d-block mt-2">
+              <span class="cal-leyenda pendiente"></span> con tareas pendientes
+              <span class="cal-leyenda completa ms-2"></span> todas completadas
+              · Pulsa un día para filtrar.
+            </small>
           </section>
 
           <!-- Lista de tarjetas de tarea -->
@@ -150,8 +158,23 @@
     </div>
   </div>
 
+  <!-- Ventana emergente para confirmar la eliminación -->
+  <dialog id="confirmDialog" class="dialogo-confirmar" aria-labelledby="confirmTitulo" aria-describedby="confirmTexto">
+    <form method="dialog">
+      <h2 id="confirmTitulo">🗑️ ¿Eliminar tarea?</h2>
+      <p id="confirmTexto"></p>
+      <div class="d-flex gap-2 justify-content-end">
+        <button type="submit" value="cancel" class="btn btn-lcd" autofocus>Cancelar</button>
+        <button type="submit" value="ok" class="btn btn-peligro">Sí, eliminar</button>
+      </div>
+    </form>
+  </dialog>
+
   <!-- Conexión al JavaScript -->
+  <script src="js/api.js"></script>
   <script src="js/taskManager.js"></script>
+  <script src="js/calendario.js"></script>
+  <script src="js/confirmar.js"></script>
   <script src="js/index.js"></script>
   <script src="js/dino.js"></script>
   <script src="js/musica.js"></script>

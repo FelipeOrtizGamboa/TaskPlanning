@@ -2,9 +2,9 @@
 
 # 🕹️ TaskPlanning
 
-### Planifica tus tareas con estilo retro
+### Tu planificador de tareas con alma de consola retro
 
-Organiza tus pendientes en una interfaz inspirada en las consolas portátiles clásicas. Cuando necesites una pausa, disfruta del juego del dinosaurio o escucha una lista de YouTube. 🦖
+*Organiza tus pendientes en una pantalla LCD verde... y cuando necesites un descanso, hay un dinosaurio esperándote.* 🦖
 
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
@@ -13,93 +13,113 @@ Organiza tus pendientes en una interfaz inspirada en las consolas portátiles cl
 
 </div>
 
+<!-- Cuando tengas una captura, guárdala en una carpeta img/ y descomenta esta línea:
+<p align="center"><img src="img/captura.png" alt="Captura de TaskPlanning" width="800"></p>
+-->
+
 ---
 
-## 📖 Descripción
+## 🎮 ¿De qué se trata?
 
-**TaskPlanning** es una aplicación web para registrar y consultar tareas desde una interfaz inspirada en un dispositivo portátil retro. Permite asignar a cada tarea una descripción, fecha de entrega y estado, y ofrece herramientas para seguir los pendientes del día.
+**TaskPlanning** es una aplicación web que imita un dispositivo de bolsillo de los noventa: carcasa azul, pantallas verdes tipo LCD y tipografía digital. Detrás del look retro hay un planificador real: registras tareas, las consultas, las marcas como hechas y ves de un vistazo cuántas tienes pendientes, para hoy o vencidas.
 
-El proyecto está construido con HTML, CSS y JavaScript. Bootstrap 5 se utiliza para algunos componentes y la distribución adaptable de la interfaz.
+Fue construido como proyecto individual del programa de formación en desarrollo full stack, usando solo **HTML, CSS y JavaScript** (más Bootstrap para la grilla).
+
+---
 
 ## ✨ Funcionalidades
 
-- **Gestión de tareas:** agrega tareas con nombre, descripción, fecha de entrega y estado.
-- **Selección y detalle:** selecciona una o varias tareas para consultar sus tarjetas de detalle.
-- **Estados:** organiza las tareas como pendientes, en progreso o completadas; puedes cambiar una tarea entre pendiente y completada desde su tarjeta.
-- **Eliminación:** elimina las tareas seleccionadas.
-- **Resumen:** consulta los totales pendientes, con vencimiento hoy, vencidos y completados.
-- **Reloj:** muestra la hora y la fecha de Colombia (`America/Bogota`).
-- **Modo música:** cambia a una vista centrada en el reproductor sin detener la reproducción.
-- **Música:** carga una lista de YouTube, controla reproducción, volumen y navegación entre pistas. La lista se repite en bucle.
-- **Juego del dinosaurio:** juega en el canvas, esquiva obstáculos y trata de superar el récord de la sesión.
+| | Qué hace |
+|---|---|
+| 📊 **Resumen en vivo** | Contadores de tareas *por hacer*, *del día*, *vencidas* y *completadas*, que se recalculan solos. |
+| 📋 **Listado general** | Lista numerada de todas tus tareas. Haz clic en una para seleccionarla (o varias a la vez). |
+| 🪟 **Panel de detalle** | Al seleccionar una tarea, su tarjeta se abre en el panel de la derecha con descripción, fecha de entrega y estado. |
+| ➕ **Formulario con validación** | Nombre, descripción, fecha y estado. Si falta algo, te avisa exactamente qué. |
+| ✅ **Marcar como realizada** | Cada tarjeta tiene su botón; las completadas se tachan y cambian de color. |
+| 🗑️ **Eliminar** | Borra las tareas seleccionadas de la lista y del panel. |
+| 💾 **Persistencia** | Las tareas y su estado se guardan en `localStorage`: siguen ahí al recargar o volver a abrir la página, y la numeración de ids continúa. |
+| 🕒 **Reloj de Colombia** | Hora, día y fecha en zona horaria `America/Bogota`, actualizados cada segundo. |
+| 🦖 **Juego del dinosaurio** | Un runner dibujado en `<canvas>` con cactus, pájaros, velocidad creciente y récord (HI). |
 
-> Las tareas se guardan en el almacenamiento local (`localStorage`) del navegador. Permanecen en el mismo navegador y dispositivo; borrar los datos del sitio las elimina.
+---
 
-## 🚀 Uso
+## 🚀 Cómo ejecutarlo
 
-No hace falta instalar dependencias. Clona o descarga el repositorio y abre `index.html` en un navegador.
+No necesitas instalar nada.
 
 ```bash
+# 1. Clona el repositorio
 git clone https://github.com/FelipeOrtizGamboa/TaskPlanning.git
+
+# 2. Entra a la carpeta
 cd TaskPlanning
+
+# 3. Abre index.html en tu navegador (doble clic, o con Live Server en VS Code)
 ```
 
-También puedes servir la carpeta con la extensión **Live Server** de Visual Studio Code. La conexión a internet permite cargar Bootstrap, la fuente Orbitron y el reproductor de YouTube.
+> 💡 Se necesita conexión a internet solo para cargar Bootstrap y la fuente *Orbitron* desde su CDN.
 
-## 🕹️ Cómo usarlo
+---
 
-1. Pulsa **Agregar**, completa los campos y envía el formulario.
-2. Selecciona el nombre de una tarea para abrir su tarjeta de detalle.
-3. Usa el botón de la tarjeta para marcarla como realizada o pendiente.
-4. Selecciona tareas de la lista y pulsa **Eliminar** para quitarlas.
-5. Pega el enlace o ID de una lista de YouTube en la sección **Música** y pulsa **Cargar**.
+## 🧭 Guía rápida
 
-### Controles del juego
+1. **Agrega una tarea:** pulsa **Agregar**, llena el formulario y envíalo. La tarea aparece en la lista y se abre sola en el panel.
+2. **Consulta una tarea:** haz clic sobre su nombre en el listado para ver su tarjeta a la derecha.
+3. **Complétala:** usa **Marcar como realizada** en su tarjeta y mira cómo cambian los contadores.
+4. **Limpia la lista:** selecciona una o varias tareas y pulsa **Eliminar**.
+5. **Tómate un descanso:** presiona <kbd>Espacio</kbd> y deja que el dino corra.
 
-| Acción | Teclado | Pantalla táctil |
-| --- | --- | --- |
-| Empezar o saltar | `Espacio` o `↑` | Tocar el juego |
-| Agacharse | `↓` | — |
-| Reiniciar después de perder | `Espacio` | Tocar el juego |
+### 🦖 Controles del juego
 
-## 🧰 Tecnologías
+| Acción | Teclado | Celular |
+|---|---|---|
+| Empezar / saltar | <kbd>Espacio</kbd> o <kbd>↑</kbd> | Tocar el juego |
+| Agacharse | <kbd>↓</kbd> | — |
+| Reiniciar tras perder | <kbd>Espacio</kbd> | Tocar el juego |
 
-- HTML5 y CSS3
-- JavaScript sin framework
-- Bootstrap 5.3.3
-- YouTube IFrame Player API
-- `localStorage` para guardar las tareas en el navegador
+El juego se pausa solo cuando sales de él; <kbd>Espacio</kbd> lo reanuda.
 
-## 📁 Estructura
+---
+
+## 🧱 Estructura del proyecto
 
 ```text
 TaskPlanning/
-├── .github/
-│   └── workflows/
-│       └── static.yml    # Publicación automática en GitHub Pages
+├── index.html                  # Estructura de la interfaz
 ├── css/
-│   └── styles.css        # Estilos y diseño adaptable
-├── img/
-│   └── Fondo.jpeg        # Imagen de fondo
+│   └── styles.css              # Carcasa azul, pantallas LCD y tarjetas
 ├── js/
-│   ├── index.js          # Tareas, formulario, resumen y reloj
-│   ├── musica.js         # Reproductor de listas de YouTube
-│   ├── modo.js           # Alternancia de vistas
-│   └── dino.js           # Juego del dinosaurio
-├── index.html
+│   ├── app.js                  # TaskManager, formulario, lista, tarjetas, contadores y reloj
+│   └── dino.js                 # Juego del dinosaurio en <canvas>
+├── Borrador del diseño.jpg     # Boceto original de la interfaz
 └── README.md
 ```
 
-## 🌐 Deploy
+---
 
+## 🧠 Un vistazo al código
 
-**Enlace:** [https://felipeortizgamboa.github.io/TaskPlanning/](#)
+- **`TaskManager`**: clase que guarda las tareas y asigna un `id` consecutivo con `addTask()`.
+- **Persistencia**: `save()` convierte `tasks` con `JSON.stringify()` y guarda también `currentId` como texto; `load()` los recupera con `JSON.parse()` y `Number()` al iniciar, antes de `render()`.
+- **Delegación de eventos**: un solo *listener* para la lista y otro para las tarjetas, que también funcionan con las tareas creadas después.
+- **Validación**: `validFormFieldInput()` revisa los campos y devuelve la lista de errores que se muestra en la alerta.
+- **Fechas**: los contadores comparan la fecha de cada tarea con la del reloj para saber qué vence hoy y qué ya venció.
+- **Dino**: bucle con `requestAnimationFrame`, colisiones por rectángulos y sprites dibujados píxel a píxel desde texto.
 
-El repositorio incluye un flujo de GitHub Actions que publica el contenido estático en GitHub Pages al actualizar la rama `main`. La URL del sitio se puede copiar desde la configuración de Pages del repositorio.
+---
+
+## 🗺️ Próximos pasos
+
+- [x] Guardar las tareas en `localStorage` para que no se pierdan al recargar.
+- [ ] Editar una tarea existente.
+- [ ] Filtrar por estado (pendientes, en progreso, completadas).
+- [ ] Ordenar por fecha de entrega.
+
+---
 
 ## 🎨 Diseño
 
-El diseño borrador fue planeado en Figma y era un prototipo inicial: [ver prototipo](https://www.figma.com/design/3b0hi5I2xXEDodH2LTwtvL/Taskdesk?node-id=0-1&t=4FPY6IxHSOuS7OKI-1).
+El diseño de la interfaz fue planeado en Figma: [ver prototipo](https://www.figma.com/design/3b0hi5I2xXEDodH2LTwtvL/Taskdesk?node-id=0-1&t=4FPY6IxHSOuS7OKI-1).
 
 ---
 
@@ -107,6 +127,8 @@ El diseño borrador fue planeado en Figma y era un prototipo inicial: [ver proto
 
 **Un paso a la vez. Cada tarea cuenta.** ✦
 
-Hecho con ☕ por [Felipe Ortiz Gamboa](https://github.com/FelipeOrtizGamboa)
+Link del Deploy: https://felipeortizgamboa.github.io/TaskPlanning/
+
+Hecho con ☕ y mucho `console.log()` por [Felipe Ortiz Gamboa](https://github.com/FelipeOrtizGamboa)
 
 </div>

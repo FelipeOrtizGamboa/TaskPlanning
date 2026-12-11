@@ -51,26 +51,28 @@ function createTaskHtml(task) {
 }
 
 class TaskManager {
-  constructor(currentId = 0) {
-    this.tasks = [];
-    this.currentId = currentId;
-    this.selectedIds = new Set(); // tareas abiertas en el panel derecho (no se guardan)
+  constructor() {
+    this.tasks = [];                // copia local de lo que hay en la base de datos
+    this.selectedIds = new Set();   // tareas abiertas en el panel derecho (no se guardan)
+    this.filterDate = null;         // fecha elegida en el calendario (aaaa-mm-dd) o null
   }
 
-  // Registra una nueva tarea con un id consecutivo
-  addTask(name, description, dueDate, status) {
-    this.currentId++;
+  // Trae todas las tareas desde el backend (GET)
+  async load() {
+    this.tasks = await apiGetTasks();
+  }
 
-    const task = {
-      id: this.currentId,
+  // Crea la tarea en el backend (POST); el id lo genera PostgreSQL
+  async addTask(name, description, dueDate, status) {
+    const created = await apiCreateTask({
       name: name,
       description: description,
       dueDate: dueDate,
       status: status
-    };
+    });
 
-    this.tasks.push(task);
-    return task;
+    this.tasks.push(created);
+    return created;
   }
 
   // Busca una tarea por su id (o devuelve undefined)
@@ -83,18 +85,33 @@ class TaskManager {
     return undefined;
   }
 
-  // Alterna una tarea entre Completada y Pendiente
-  toggleTask(taskId) {
+  // Alterna una tarea entre Completada y Pendiente (PUT)
+  async toggleTask(taskId) {
     const task = this.getTaskById(taskId);
-    if (task) {
-      task.status = task.status === 'Completada' ? 'Pendiente' : 'Completada';
+    if (!task) {
+      return;
     }
+
+    const newStatus = task.status === 'Completada' ? 'Pendiente' : 'Completada';
+    const updated = await apiUpdateTask({
+      id: task.id,
+      name: task.name,
+      description: task.description,
+      dueDate: task.dueDate,
+      status: newStatus
+    });
+
+    // Reemplazamos la tarea vieja por la que devolvió el servidor
+    this.tasks = this.tasks.map(function (item) {
+      return item.id === taskId ? updated : item;
+    });
   }
 
-  // Elimina la tarea con ese id: conserva solo las que tienen un id diferente
-  deleteTask(taskId) {
-    const newTasks = [];
+  // Elimina la tarea en el backend (DELETE) y luego de la copia local
+  async deleteTask(taskId) {
+    await apiDeleteTask(taskId);
 
+    const newTasks = [];
     for (let task of this.tasks) {
       if (task.id !== taskId) {
         newTasks.push(task);
@@ -105,59 +122,47 @@ class TaskManager {
     this.selectedIds.delete(taskId); // si estaba abierta en el panel, se cierra
   }
 
-  // Guarda las tareas y el currentId en localStorage (solo guarda texto, por eso JSON)
-  save() {
-    try {
-      const tasksJson = JSON.stringify(this.tasks);
-      localStorage.setItem('tasks', tasksJson);
-
-      const currentId = String(this.currentId);
-      localStorage.setItem('currentId', currentId);
-    } catch (error) {
-      console.error('No se pudo guardar en localStorage:', error);
+  // Tareas que se ven según el filtro del calendario (sin filtro: todas)
+  getVisibleTasks() {
+    const date = this.filterDate;
+    if (!date) {
+      return this.tasks;
     }
+    return this.tasks.filter(function (task) {
+      return task.dueDate === date;
+    });
   }
 
-  // Recupera las tareas y el currentId guardados (si los hay)
-  load() {
-    try {
-      const tasksJson = localStorage.getItem('tasks');
-      if (tasksJson) {
-        const stored = JSON.parse(tasksJson);
-        if (Array.isArray(stored)) {
-          this.tasks = stored;
-        }
-      }
+  // Activa el filtro por fecha (o lo quita con null) y vuelve a dibujar
+  setFilterDate(date) {
+    this.filterDate = date;
 
-      const currentId = localStorage.getItem('currentId');
-      if (currentId) {
-        this.currentId = Number(currentId);
+    // Las tareas abiertas que quedan fuera del filtro se cierran
+    const visibleIds = new Set(this.getVisibleTasks().map(function (task) { return task.id; }));
+    for (let id of Array.from(this.selectedIds)) {
+      if (!visibleIds.has(id)) {
+        this.selectedIds.delete(id);
       }
-
-      // Seguro extra: currentId nunca debe quedar por debajo del id más alto,
-      // así no se repiten ids aunque el dato guardado esté dañado
-      for (let task of this.tasks) {
-        if (task.id > this.currentId) {
-          this.currentId = task.id;
-        }
-      }
-    } catch (error) {
-      console.error('No se pudo leer localStorage:', error);
-      this.tasks = [];
-      this.currentId = 0;
     }
+
+    this.render();
   }
 
-  // Dibuja el listado general, las tarjetas seleccionadas y los contadores
+  // Dibuja el listado general, las tarjetas seleccionadas, el filtro y los contadores
   render() {
     const taskList = document.querySelector('#taskList');
     const taskCards = document.querySelector('#taskCards');
     const emptyMsg = document.querySelector('#panelVacio');
+    const filtroActivo = document.querySelector('#filtroActivo');
+    const listaVacia = document.querySelector('#listaVacia');
+
+    const visibleTasks = this.getVisibleTasks();
 
     taskList.innerHTML = '';
     let cardsHtml = '';
+    let shownCards = 0;
 
-    for (let task of this.tasks) {
+    for (let task of visibleTasks) {
       const selected = this.selectedIds.has(task.id);
 
       // Elemento del "Listado de tareas General"
@@ -171,13 +176,32 @@ class TaskManager {
       // Tarjeta del panel "Tareas" (solo las seleccionadas)
       if (selected) {
         cardsHtml += createTaskHtml(task);
+        shownCards++;
       }
     }
 
     taskCards.innerHTML = cardsHtml;
-    emptyMsg.classList.toggle('d-none', this.selectedIds.size > 0);
+    emptyMsg.classList.toggle('d-none', shownCards > 0);
+
+    // Aviso del filtro activo
+    filtroActivo.classList.toggle('d-none', !this.filterDate);
+    if (this.filterDate) {
+      document.querySelector('#filtroTexto').textContent = 'Tareas del ' + formatDate(this.filterDate);
+    }
+
+    // Mensaje cuando no hay nada que listar
+    if (visibleTasks.length === 0) {
+      listaVacia.textContent = this.filterDate
+        ? 'No hay tareas para esta fecha.'
+        : 'Aún no tienes tareas. Pulsa Agregar para crear la primera.';
+    }
+    listaVacia.classList.toggle('d-none', visibleTasks.length > 0);
 
     this.updateCounters();
+
+    if (typeof renderCalendar === 'function') {
+      renderCalendar();
+    }
   }
 
   // Recalcula el resumen (por hacer, del día, vencidas, completadas)

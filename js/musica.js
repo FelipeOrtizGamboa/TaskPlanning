@@ -1,29 +1,27 @@
 // ==================== musica.js ====================
-// Reproductor de listas de YouTube (IFrame Player API) con repetición en bucle.
+// Reproductor de Spotify con la iFrame API oficial (embed).
 
-// Si quieres una lista por defecto, pega aquí su ID (lo que va después de "list=" en el enlace)
-const DEFAULT_PLAYLIST_ID = 'RDCLAK5uy_kL57PLcOmExjhzqGfGhvA82ZWe4fPH2c4';
+// Lista por defecto (se puede cambiar pegando otro enlace de Spotify en el campo)
+const DEFAULT_SPOTIFY_URI = 'spotify:playlist:6o5s0gt4rEFv5WHP2HP9Ex';
 
 const playlistInput = document.querySelector('#playlistInput');
 const btnCargarLista = document.querySelector('#btnCargarLista');
 const playlistError = document.querySelector('#playlistError');
-const musicaTitulo = document.querySelector('#musicaTitulo');
-const btnPrev = document.querySelector('#btnPrev');
-const btnPlay = document.querySelector('#btnPlay');
-const btnNext = document.querySelector('#btnNext');
-const volumen = document.querySelector('#volumen');
 
-let ytPlayer = null;
-let playerListo = false;
+let spotifyController = null;
+let yaSono = false;          // pasa a true cuando la música realmente empieza
+let intentoAutoplay = false; // para no insistir más de una vez por interacción
 
-// Acepta un enlace completo (…?list=PL123) o el ID suelto
-function extractPlaylistId(text) {
+// Acepta un enlace (https://open.spotify.com/playlist/ID?si=...) o un URI (spotify:playlist:ID)
+function parseSpotifyUri(text) {
   const value = text.trim();
-  const match = value.match(/[?&]list=([A-Za-z0-9_-]+)/);
-  if (match) {
-    return match[1];
+
+  if (/^spotify:(playlist|album|track|artist|episode|show):[A-Za-z0-9]+$/.test(value)) {
+    return value;
   }
-  return /^[A-Za-z0-9_-]{10,}$/.test(value) ? value : null;
+
+  const match = value.match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?(playlist|album|track|artist|episode|show)\/([A-Za-z0-9]+)/);
+  return match ? 'spotify:' + match[1] + ':' + match[2] : null;
 }
 
 function showPlaylistError(message) {
@@ -31,129 +29,77 @@ function showPlaylistError(message) {
   playlistError.classList.toggle('d-none', message === '');
 }
 
-// Carga la lista y activa el bucle
-function loadPlaylist(playlistId, autoplay) {
-  if (!playerListo) {
-    return;
-  }
-  const config = { listType: 'playlist', list: playlistId, index: 0 };
-  if (autoplay) {
-    ytPlayer.loadPlaylist(config);
-  } else {
-    ytPlayer.cuePlaylist(config);
-  }
-  ytPlayer.setLoop(true);          // al terminar la lista, vuelve a empezar
-  showPlaylistError('');
-}
+// La API de Spotify llama a esta función global cuando termina de cargar
+window.onSpotifyIframeApiReady = function (IFrameAPI) {
+  const savedUri = localStorage.getItem('spotifyUri') || DEFAULT_SPOTIFY_URI;
 
-// La API de YouTube llama a esta función global cuando termina de cargar
-function onYouTubeIframeAPIReady() {
   const options = {
-    width: '200',
-    height: '200',
-    playerVars: { playsinline: 1, rel: 0 },
-    events: {
-      onReady: onPlayerReady,
-      onStateChange: onPlayerStateChange,
-      onError: onPlayerError
-    }
+    uri: savedUri,
+    width: '100%',
+    height: '152',
+    theme: 'dark'
   };
-  // "origin" solo funciona con http(s); en file:// se omite
-  if (location.protocol.startsWith('http')) {
-    options.playerVars.origin = location.origin;
-  }
-  ytPlayer = new YT.Player('ytPlayer', options);
-}
 
-function onPlayerReady() {
-  playerListo = true;
-  ytPlayer.setVolume(Number(volumen.value));
+  IFrameAPI.createController(document.querySelector('#spotifyEmbed'), options, function (controller) {
+    spotifyController = controller;
 
-  const saved = localStorage.getItem('playlistId') || DEFAULT_PLAYLIST_ID;
-  if (saved) {
-    playlistInput.value = saved;
-    startAutoplay(saved);
-  }
-}
-
-// Los navegadores bloquean el audio automático sin interacción del usuario.
-// Estrategia: intentamos con sonido; si no arranca, reproducimos en silencio
-// y activamos el sonido en el primer clic, toque o tecla del usuario.
-function startAutoplay(playlistId) {
-  loadPlaylist(playlistId, true);
-
-  setTimeout(function () {
-    if (ytPlayer.getPlayerState() === YT.PlayerState.PLAYING) {
-      return; // el navegador permitió el sonido
-    }
-    ytPlayer.mute();
-    ytPlayer.playVideo();
-    musicaTitulo.textContent = '🔇 Toca la página para activar el sonido';
-
-    const activarSonido = function () {
-      ytPlayer.unMute();
-      ytPlayer.setVolume(Number(volumen.value));
-      ytPlayer.playVideo();
-      ['pointerdown', 'keydown', 'touchstart'].forEach(function (type) {
-        document.removeEventListener(type, activarSonido);
-      });
-    };
-    ['pointerdown', 'keydown', 'touchstart'].forEach(function (type) {
-      document.addEventListener(type, activarSonido);
+    controller.addListener('ready', function () {
+      // Intento 1: arrancar al entrar (algunos navegadores lo permiten, otros no)
+      controller.play();
     });
-  }, 1500);
-}
 
-function onPlayerStateChange(event) {
-  const playing = event.data === YT.PlayerState.PLAYING;
-  btnPlay.textContent = playing ? '⏸' : '▶';
+    controller.addListener('playback_update', function (event) {
+      if (event.data && event.data.isPaused === false) {
+        yaSono = true;
+        quitarEscuchasDeInteraccion();
+      }
+    });
+  });
+};
 
-  if (playing || event.data === YT.PlayerState.PAUSED) {
-    const data = ytPlayer.getVideoData();
-    musicaTitulo.textContent = data && data.title ? '🎵 ' + data.title : '';
+// Intento 2: los navegadores exigen una interacción de la persona antes de reproducir audio.
+// En el primer clic, toque o tecla sobre la página, pedimos a Spotify que empiece.
+function arrancarConInteraccion() {
+  if (spotifyController && !yaSono && !intentoAutoplay) {
+    intentoAutoplay = true;
+    spotifyController.play();
+    setTimeout(function () { intentoAutoplay = false; }, 1500);
   }
-
-  // Respaldo del bucle: si la lista terminó, volvemos a la primera canción
-  if (event.data === YT.PlayerState.ENDED) {
-    ytPlayer.playVideoAt(0);
-  }
 }
 
-function onPlayerError() {
-  // Canciones no disponibles o no embebibles: saltamos a la siguiente
-  showPlaylistError('Una canción no se pudo reproducir; pasando a la siguiente…');
-  ytPlayer.nextVideo();
+const EVENTOS_INTERACCION = ['pointerdown', 'keydown', 'touchstart'];
+
+function quitarEscuchasDeInteraccion() {
+  EVENTOS_INTERACCION.forEach(function (type) {
+    document.removeEventListener(type, arrancarConInteraccion);
+  });
 }
 
-// ===== Controles =====
+EVENTOS_INTERACCION.forEach(function (type) {
+  document.addEventListener(type, arrancarConInteraccion);
+});
+
+// ===== Cambiar de lista =====
 btnCargarLista.addEventListener('click', function () {
-  const id = extractPlaylistId(playlistInput.value);
-  if (!id) {
-    showPlaylistError('Enlace no válido. Debe contener "list=" (ej: youtube.com/playlist?list=PL...).');
+  const uri = parseSpotifyUri(playlistInput.value);
+
+  if (!uri) {
+    showPlaylistError('Enlace no válido. Copia el enlace desde Spotify (Compartir → Copiar enlace).');
     return;
   }
-  localStorage.setItem('playlistId', id);
-  loadPlaylist(id, true); // el clic del usuario sí permite reproducir
-});
-
-btnPlay.addEventListener('click', function () {
-  if (!playerListo) return;
-  const state = ytPlayer.getPlayerState();
-  if (state === YT.PlayerState.PLAYING) {
-    ytPlayer.pauseVideo();
-  } else {
-    ytPlayer.playVideo();
+  if (!spotifyController) {
+    showPlaylistError('El reproductor todavía está cargando; intenta de nuevo en unos segundos.');
+    return;
   }
+
+  showPlaylistError('');
+  localStorage.setItem('spotifyUri', uri);
+  spotifyController.loadUri(uri);
+  spotifyController.play(); // el clic en "Cargar" sí cuenta como interacción
 });
 
-btnPrev.addEventListener('click', function () { if (playerListo) ytPlayer.previousVideo(); });
-btnNext.addEventListener('click', function () { if (playerListo) ytPlayer.nextVideo(); });
-
-volumen.addEventListener('input', function () {
-  if (playerListo) ytPlayer.setVolume(Number(volumen.value));
-});
-
-// ===== Cargar la API de YouTube =====
-const ytScript = document.createElement('script');
-ytScript.src = 'https://www.youtube.com/iframe_api';
-document.head.appendChild(ytScript);
+// ===== Cargar la API de Spotify =====
+const spotifyScript = document.createElement('script');
+spotifyScript.src = 'https://open.spotify.com/embed/iframe-api/v1';
+spotifyScript.async = true;
+document.head.appendChild(spotifyScript);

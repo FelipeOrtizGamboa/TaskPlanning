@@ -144,19 +144,7 @@ body {
 }
 
 /* ===== Reproductor de música (YouTube) ===== */
-.reproductor-oculto {
-  position: absolute;
-  left: -9999px;   /* fuera de pantalla, pero el reproductor sigue activo */
-  width: 200px;
-  height: 200px;
-  overflow: hidden;
-}
 
-.reproductor-titulo {
-  font-size: 0.9rem;
-  min-height: 1.3em;
-  color: var(--acento);
-}
 
 
 /* ===== Botón luna / sol ===== */
@@ -291,4 +279,138 @@ body.modo-musica #reproductor {
   max-height: 95vh;
   overflow-y: auto;
   margin: 0;
+}
+
+/* ===== Reproductor de Spotify ===== */
+#spotifyEmbed iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 12px;
+  height: 152px !important;   /* versión compacta en el menú */
+}
+
+body.modo-musica #spotifyEmbed iframe {
+  height: 352px !important;   /* en modo música se ve la lista de canciones */
+}
+
+/* ===== Calendario ===== */
+.calendario h2 {
+  font-size: 1.05rem;
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.cal-semana {
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--acento);
+}
+
+.cal-dia {
+  position: relative;
+  height: 34px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--texto);
+  cursor: pointer;
+}
+
+.cal-dia:hover,
+.cal-dia:focus-visible {
+  background: rgba(159, 199, 221, 0.18);
+  outline: none;
+}
+
+.cal-dia.hoy {
+  border-color: var(--acento);
+}
+
+.cal-dia.seleccionado {
+  background: var(--acento);
+  color: var(--noche-900);
+  font-weight: 700;
+}
+
+/* Punto bajo el número: hay tareas ese día */
+.cal-dia.con-pendientes::after,
+.cal-dia.todas-completas::after,
+.cal-leyenda {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.cal-dia.con-pendientes::after,
+.cal-dia.todas-completas::after {
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.cal-dia.con-pendientes::after,
+.cal-leyenda.pendiente {
+  background: #f0b429;
+}
+
+.cal-dia.todas-completas::after,
+.cal-leyenda.completa {
+  background: #3fbf86;
+}
+
+.cal-leyenda {
+  display: inline-block;
+}
+
+/* ===== Aviso de filtro activo ===== */
+.filtro-activo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--acento);
+  border-radius: 10px;
+  background: rgba(159, 199, 221, 0.12);
+}
+
+/* ===== Ventana de confirmación ===== */
+.dialogo-confirmar {
+  width: min(420px, 92vw);
+  padding: 22px;
+  border: 2px solid var(--borde);
+  border-radius: 18px;
+  background: radial-gradient(circle at 20% 15%, var(--noche-700), var(--noche-900));
+  color: var(--texto);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+}
+
+.dialogo-confirmar::backdrop {
+  background: rgba(5, 10, 20, 0.7);
+  backdrop-filter: blur(2px);
+}
+
+.dialogo-confirmar h2 {
+  font-size: 1.2rem;
+  margin-bottom: 10px;
+}
+
+.btn-peligro {
+  background-color: #b3363f;
+  border: 1px solid #e0606a;
+  color: #fff;
+}
+
+.btn-peligro:hover,
+.btn-peligro:focus-visible {
+  background-color: #cf4650;
+  color: #fff;
 }
