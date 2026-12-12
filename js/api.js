@@ -1,6 +1,6 @@
 // ==================== api.js ====================
 // Comunicación con el backend de Spring Boot (fetch + JSON).
-import { API_URL } from './config.js';
+const API_URL = "https://task-v24q.onrender.com/";
 
 // La interfaz muestra textos en español; el backend usa PENDING / IN_PROGRESS / DONE.
 const STATUS_TO_API = {
