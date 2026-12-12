@@ -1,6 +1,5 @@
 // ==================== api.js ====================
 // Comunicación con el backend de Spring Boot (fetch + JSON).
-import { API_URL } from './config.js';
 
 // La interfaz muestra textos en español; el backend usa PENDING / IN_PROGRESS / DONE.
 const STATUS_TO_API = {
