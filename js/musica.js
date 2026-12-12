@@ -2,7 +2,7 @@
 // Reproductor de Spotify con la iFrame API oficial (embed).
 
 // Lista por defecto (se puede cambiar pegando otro enlace de Spotify en el campo)
-const DEFAULT_SPOTIFY_URI = 'spotify:playlist:6o5s0gt4rEFv5WHP2HP9Ex';
+const DEFAULT_SPOTIFY_URI = 'spotify:playlist:0bqdoEx9NkJJ9D1D0U2VGH';
 
 const playlistInput = document.querySelector('#playlistInput');
 const btnCargarLista = document.querySelector('#btnCargarLista');
